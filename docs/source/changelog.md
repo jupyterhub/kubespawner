@@ -6,6 +6,29 @@
 
 ## 7
 
+### 7.2.1 - 2026-12-08
+
+7.2.1 fixes a regression in 7.2.0 when deleting named servers.
+
+([full changelog](https://github.com/jupyterhub/kubespawner/compare/7.2.0...7.2.1))
+
+#### Bugs fixed
+
+- Fix clean up of PVCs while deleting a named server [#951](https://github.com/jupyterhub/kubespawner/pull/951) ([@MridulS](https://github.com/MridulS), [@minrk](https://github.com/minrk))
+
+#### Maintenance and upkeep improvements
+
+- docs: fix broken JupyterHub REST API link in README [#950](https://github.com/jupyterhub/kubespawner/pull/950) ([@dbdefault](https://github.com/dbdefault), [@minrk](https://github.com/minrk))
+
+#### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyterhub/kubespawner/graphs/contributors?from=2026-11-09&to=2026-12-08&type=c))
+
+@dbdefault ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Fkubespawner+involves%3Adbdefault+updated%3A2026-11-09..2026-12-08&type=Issues)) | @minrk ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Fkubespawner+involves%3Aminrk+updated%3A2026-11-09..2026-12-08&type=Issues)) | @MridulS ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Fkubespawner+involves%3AMridulS+updated%3A2026-11-09..2026-12-08&type=Issues))
+
 ### 7.2.0 - 2026-11-09
 
 kubespawner 7.2 bumps the minimum supported Python to 3.10 and kubernetes to 1.31.
