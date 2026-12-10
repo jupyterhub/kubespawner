@@ -2390,7 +2390,8 @@ class KubeSpawner(Spawner):
         That port must be called 'notebook-port'.
         """
         for container in pod["spec"]["containers"]:
-            for port in container["ports"]:
+            # Extra containers may not have ports defined
+            for port in container.get("ports", []):
                 if port.get("name") == "notebook-port":
                     return port["containerPort"]
         pod_name = pod["metadata"]["name"]
