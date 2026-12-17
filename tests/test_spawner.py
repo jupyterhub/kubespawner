@@ -2917,6 +2917,29 @@ async def test_start_reflector_replaces_reflector_that_stopped_watching(
     assert isolated_reflectors[spawner._get_reflector_key("pods")] is replacement
 
 
+async def test_start_reflector_retries_after_initial_list_failure(isolated_reflectors):
+    class FailedListReflector(MockReflector):
+        async def start(self):
+            error = ConnectionError("Kubernetes API unavailable")
+            self.first_load_future.set_exception(error)
+            raise error
+
+    spawner = KubeSpawner(_mock=True)
+    # The original watch exits, then its replacement cannot list pods.
+    original = await spawner._start_reflector("pods", MockGivingUpReflector)
+    await original.watch_task
+    with pytest.raises(ConnectionError, match="API unavailable"):
+        await spawner._start_reflector("pods", FailedListReflector)
+
+    # A poll during the outage must still fail instead of reading an empty cache.
+    with pytest.raises(ConnectionError, match="API unavailable"):
+        await spawner._start_reflector("pods", FailedListReflector)
+
+    recovered = await spawner._start_reflector("pods", MockReflector)
+    assert recovered.watch_task is not None
+    assert await spawner._start_reflector("pods", MockReflector) is recovered
+
+
 @pytest.mark.parametrize(
     "template, expected",
     [

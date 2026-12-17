@@ -3003,6 +3003,7 @@ class KubeSpawner(Spawner):
         previous_reflector = self.__class__.reflectors.get(key, None)
 
         if previous_reflector and not replace:
+            first_load = previous_reflector.first_load_future
             if (
                 previous_reflector.watch_task is not None
                 and previous_reflector.watch_task.done()
@@ -3016,13 +3017,19 @@ class KubeSpawner(Spawner):
                 self.log.warning(
                     "Reflector with key %r stopped watching, restarting it.", key
                 )
-                replace = True
+            elif (
+                first_load.done()
+                and not first_load.cancelled()
+                and first_load.exception() is not None
+            ):
+                # A failed initial list leaves no watch task to detect above.
+                self.log.warning(
+                    "Reflector with key %r failed its initial list, restarting it.", key
+                )
             else:
-                # fast path
-                if not previous_reflector.first_load_future.done():
-                    # make sure it's loaded, so subsequent calls to start_reflector
-                    # don't finish before the first
-                    await previous_reflector.first_load_future
+                # Share in-progress starts, waiting until the cache is populated.
+                if not first_load.done():
+                    await first_load
                 return previous_reflector
 
         if self.enable_user_namespaces:
