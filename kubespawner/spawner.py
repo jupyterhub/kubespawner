@@ -3657,7 +3657,7 @@ class KubeSpawner(Spawner):
         try:
             await exponential_backoff(
                 lambda: self.pod_reflector.pods.get(ref_key, None) is None,
-                'pod %s did not disappear in %s seconds!' % (ref_key, timeout),
+                'pod {} did not disappear in {} seconds!'.format(ref_key, timeout),
                 timeout=timeout,
             )
         except TimeoutError:
