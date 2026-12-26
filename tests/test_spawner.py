@@ -4,7 +4,7 @@ import json
 import os
 from copy import deepcopy
 from functools import partial
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
 
 import jupyterhub
@@ -2941,3 +2941,23 @@ def test_user_sensitive(template, expected):
 )
 def test_server_sensitive(template, expected):
     assert kubespawner.spawner._server_sensitive_template(template) == expected
+
+
+@pytest.mark.parametrize("stop_timeout, expected", [(None, 91), (23, 23), (0, 0)])
+async def test_stop_timeout(monkeypatch, stop_timeout, expected):
+    config = Config()
+    config.KubeSpawner.start_timeout = 91
+    if stop_timeout is not None:
+        config.KubeSpawner.stop_timeout = stop_timeout
+    spawner = KubeSpawner(config=config, _mock=True)
+    watch = AsyncMock()
+    backoff = AsyncMock()
+    monkeypatch.setattr(spawner, "_start_watching_pods", watch)
+    monkeypatch.setattr("kubespawner.spawner.exponential_backoff", backoff)
+
+    await spawner.stop()
+
+    delete, wait = backoff.await_args_list
+    assert delete.kwargs["timeout"] == spawner.k8s_api_request_retry_timeout
+    assert wait.kwargs["timeout"] == expected
+    assert f"in {expected} seconds" in wait.args[1]

@@ -1976,6 +1976,20 @@ class KubeSpawner(Spawner):
         """,
     )
 
+    stop_timeout = Integer(
+        None,
+        allow_none=True,
+        min=0,
+        config=True,
+        help="""
+        Maximum time in seconds to wait for the pod to disappear after
+        Kubernetes accepts the delete request. If unset, use `start_timeout`.
+
+        This does not change the pod's `delete_grace_period` or the timeout
+        for retrying the delete request.
+        """,
+    )
+
     delete_grace_period = Integer(
         1,
         config=True,
@@ -3639,12 +3653,12 @@ class KubeSpawner(Spawner):
             timeout=self.k8s_api_request_retry_timeout,
         )
 
+        timeout = self.start_timeout if self.stop_timeout is None else self.stop_timeout
         try:
             await exponential_backoff(
                 lambda: self.pod_reflector.pods.get(ref_key, None) is None,
-                'pod %s did not disappear in %s seconds!'
-                % (ref_key, self.start_timeout),
-                timeout=self.start_timeout,
+                'pod {} did not disappear in {} seconds!'.format(ref_key, timeout),
+                timeout=timeout,
             )
         except TimeoutError:
             self.log.error(
